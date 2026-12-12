@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정렬 알고리즘 컨설팅 랩</title>
+<meta name="claude:search" content="고등학교 정보 수업용 정렬 알고리즘 학생 활동 웹앱. 버블·삽입 정렬의 규칙을 예시 데이터로 한 단계씩 익히고, 숫자 카드로 직접 수행하며, 비교·교환 횟수를 손으로 측정해 프로그램 값과 대조하며, 버블·삽입·퀵 정렬 시뮬레이터와 데이터 크기별 그래프로 효율을 비교한다. 마지막에 루브릭 자기평가와 추천 보고서를 작성한다. 캔바 느낌의 밝은 점무늬 캔버스 바탕에 흰 카드와 청록·보라 그라데이션 머리말을 쓴 알고리즘 실험실 형태.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f5fb;--panel:#fff;--soft:#f6f4ff;--line:#e3e4ef;--ink:#1b1d2e;--mute:#696d84;--bub:#00b8c4;--ins:#f2a900;--qk:#ff4f7b;--ui:#8b3dff;--ok:#16a35a;--sh:0 2px 12px rgba(60,40,140,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(circle at 1px 1px,#dcdcec 1px,transparent 0);background-size:22px 22px}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans KR",sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button.pri{background:var(--ui);border-color:var(--ui);color:#fff;box-shadow:0 3px 10px rgba(139,61,255,.3)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--ins);outline-offset:2px}
+select,input,textarea{min-height:44px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+html{scroll-padding-top:72px}.scroll{overflow-x:auto}[hidden]{display:none!important}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:end}th{color:var(--mute);font-weight:600;font-size:14px}td:first-child,th:first-child{text-align:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--sh)}
+.note{font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.big{font:800 44px/1 "Red Hat Display",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:30px 0 22px;background:linear-gradient(120deg,#00c4cc 0%,#5a5cf0 55%,#8b3dff 100%);color:#fff}header label{color:#eef}header input{border-color:transparent}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+header p{color:#f1f0ff;margin:8px 0 0;max-width:70ch}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.who>div{flex:1 1 180px}
+.grasps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:16px}
+.grasps div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 12px;font-size:14px}
+.grasps b{display:block;color:#fff;font-family:"Red Hat Display";font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--sh)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;white-space:nowrap}
+nav a.on{background:var(--soft);color:var(--ui)}
+section.tab{display:none;padding:26px 0 60px}section.tab.on{display:block}
+section.tab h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.q{border-left:4px solid var(--ins);padding:6px 0 6px 12px;margin:10px 0 20px;font-weight:600}
+</style>
+<header>
+<div class="wrap">
+<h1>정렬 알고리즘 컨설팅 랩</h1>
+<p>학교 도서관의 대출자·미납자 목록이 정렬되지 않아 검색이 느립니다. 여러분은 <b>데이터 소프트웨어 컨설턴트</b>로서 짝과 함께 버블·삽입·퀵 정렬의 비교·교환 횟수를 측정하고, 도서관 관리자에게 최적의 알고리즘을 추천해야 합니다.</p>
+<div class="who">
+<div><label for="f-name">이름</label><input id="f-name" data-save="name" placeholder="이름"></div>
+<div><label for="f-pair">짝 이름</label><input id="f-pair" data-save="pair" placeholder="짝 이름"></div>
+</div>
+<div class="grasps">
+<div><b>G 목표</b>연산 횟수를 측정·비교해 최적 알고리즘 추천</div>
+<div><b>R 역할</b>데이터 소프트웨어 컨설턴트(짝 활동)</div>
+<div><b>A 대상</b>수치 근거를 원하는 학교 도서관 관리자</div>
+<div><b>S 상황</b>데이터 크기·정렬 상태에 따라 달라지는 연산 횟수</div>
+<div><b>P 산출물</b>알고리즘 성능 비교·분석 보고서</div>
+<div><b>S 기준</b>원리 비교 · 정확한 측정과 선택 · 협력</div>
+</div>
+</div>
+</header>
+
+<nav><div class="wrap" id="nav">
+<a href="#learn">개념 익히기</a>
+<a href="#cards">1차시 · 카드 정렬</a>
+<a href="#measure">2차시 · 조건별 측정</a>
+<a href="#sim">시뮬레이터</a>
+<a href="#scale">3차시 · 크기 확장</a>
+<a href="#report">4차시 · 보고서</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ===== 개념 익히기 ===== -->
+<style>
+.idea h3{font-size:24px;margin-bottom:6px}
+.idea ul{padding-left:20px;margin:8px 0 0}.idea li{margin:4px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;color:#fff;margin-bottom:8px}
+.lcards{display:grid;gap:8px;margin:18px 0 10px}
+.lcards .card{aspect-ratio:auto;height:clamp(64px,12vw,110px);font-size:clamp(22px,4.5vw,40px)}
+.card.sw{border-color:var(--qk);transform:translateY(-10px)}
+.card.zone{background:#c9f3e4}
+.lmsg{font-size:18px;font-weight:600;min-height:56px;margin:6px 0 12px}
+.steps{max-height:320px;overflow:auto;margin:0;padding:0;list-style:none;counter-reset:st -1}
+.steps li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--mute);display:flex;gap:10px}
+.steps li::before{counter-increment:st;content:counter(st);min-width:2em;color:var(--ui);font-weight:600}
+.steps li.on{background:var(--soft);color:var(--ink)}
+pre.code{font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0;white-space:pre;overflow-x:auto}
+</style>
+<section class="tab" id="learn">
+<h2>버블 정렬과 삽입 정렬, 예시로 이해하기</h2>
+<div class="q">먼저 두 정렬의 규칙을 익히고, 다음 단계를 눌러 한 단계씩 따라가 보세요.</div>
+<div class="grid2">
+<div class="box idea"><span class="tag" style="background:var(--bub)">버블 정렬</span>
+<h3>이웃끼리 비교해 큰 값을 뒤로</h3>
+<p>물속 거품이 위로 떠오르듯, 가장 큰 값이 한 회전마다 맨 뒤로 밀려납니다.</p>
+<ul>
+<li>앞에서부터 <b>이웃한 두 값</b>을 비교합니다.</li>
+<li>앞이 더 크면 <b>교환</b>, 아니면 그대로 둡니다.</li>
+<li>한 회전이 끝나면 맨 뒤 값이 <b>확정</b>되고, 확정된 칸은 다음 회전에서 빼고 비교합니다.</li>
+<li>데이터 상태와 관계없이 비교 횟수는 항상 n(n−1)/2 입니다. (조기 종료 없는 기준)</li>
+</ul></div>
+<div class="box idea"><span class="tag" style="background:var(--ins)">삽입 정렬</span>
+<h3>정렬된 앞부분에 끼워 넣기</h3>
+<p>카드 게임에서 새 카드를 받을 때마다 이미 정리된 손패 사이 알맞은 자리에 끼워 넣는 방식입니다.</p>
+<ul>
+<li>두 번째 값부터 하나씩 꺼내 <b>바로 앞 값</b>과 비교합니다.</li>
+<li>앞이 더 크면 한 칸 앞으로 <b>이동</b>하고 다시 비교합니다.</li>
+<li>앞이 더 작거나 같으면 <b>멈춥니다</b>. 이 멈춤 덕분에 거의 정렬된 데이터에서 매우 빠릅니다.</li>
+<li>정렬된 데이터는 비교 n−1회, 역순 데이터는 n(n−1)/2회입니다.</li>
+</ul></div>
+</div>
+
+<div class="box" style="margin-top:18px">
+<div class="row">
+<div style="flex:1 1 160px"><label for="l-algo">알고리즘</label><select id="l-algo"><option value="bubble">버블 정렬</option><option value="insertion">삽입 정렬</option></select></div>
+<div style="flex:2 1 220px"><label for="l-data">예시 데이터 (쉼표로 구분, 2~8개)</label><input id="l-data" value="5, 2, 4, 1, 3" inputmode="numeric"></div>
+<button id="l-apply">적용</button>
+</div>
+<div class="lcards" id="l-cards"></div>
+<div class="lmsg" id="l-msg"></div>
+<div class="row" style="justify-content:space-between">
+<div class="cnt">
+<div><span>단계</span><b class="big" id="l-no">0</b></div>
+<div><span>비교</span><b class="big" id="l-c">0</b></div>
+<div><span>교환/이동</span><b class="big" id="l-s">0</b></div>
+</div>
+<div class="row"><button id="l-first">처음</button><button id="l-prev">이전</button><button class="pri" id="l-next">다음 단계</button><button id="l-last">끝</button></div>
+</div>
+<div class="legend" style="margin-top:12px"><span><i style="background:var(--ins)"></i>비교한 두 값</span><span><i style="background:var(--qk)"></i>교환(이동)한 두 값</span><span><i style="background:#c9f3e4"></i><span id="l-zone">확정된 칸</span></span></div>
+</div>
+
+<div class="grid2" style="margin-top:18px">
+<div class="box"><b>전체 과정</b> <span class="note">줄을 누르면 그 단계로 이동합니다.</span><ol class="steps" id="l-steps" style="margin-top:8px"></ol></div>
+<div class="box"><div class="row" style="justify-content:space-between;align-items:center"><b>파이썬 코드 (같은 측정 기준)</b><button id="l-copy">복사</button></div><pre class="code" id="l-code"></pre><p class="note" id="l-cnote"></p></div>
+</div>
+<div class="box scroll" style="margin-top:18px"><b>숫자 카드 8장에서 두 정렬 비교</b><table id="l-cmp" style="margin-top:8px"></table>
+<p class="note">같은 데이터라도 정렬 상태에 따라 횟수가 크게 달라집니다. 2차시에서 직접 세어 확인해 보세요.</p></div>
+</section>
+
+<!-- ===== 1차시 ===== -->
+<style>
+.cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:22px 0}
+.card{aspect-ratio:3/4;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(60,40,140,.12);display:grid;place-items:center;font:800 clamp(22px,5vw,46px) "Red Hat Display";border:4px solid transparent;transition:transform .25s,border-color .2s}
+.card.hl{border-color:var(--ins);transform:translateY(-10px)}
+.card.done{background:#c9f3e4}
+.card.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cnt{display:flex;gap:28px;flex-wrap:wrap}.cnt span{display:block;font-size:14px;color:var(--mute)}
+.msg{min-height:28px;font-weight:600;margin:12px 0}
+</style>
+<section class="tab" id="cards">
+<h2>숫자 카드 8장으로 직접 정렬하기</h2>
+<div class="q">핵심 발문 · 정렬하면서 세어야 할 핵심 수치는 무엇일까?</div>
+<div class="row">
+<div style="flex:1 1 160px"><label for="c-algo">알고리즘</label><select id="c-algo"><option value="bubble">버블 정렬</option><option value="insertion">삽입 정렬</option></select></div>
+<div style="flex:1 1 160px"><label for="c-data">데이터</label><select id="c-data"><option value="random">무작위</option><option value="reverse">역순</option><option value="sorted">정렬됨</option><option value="nearly">거의 정렬됨</option></select></div>
+<div style="flex:1 1 200px"><label><input type="checkbox" id="c-hide" checked style="width:auto;min-height:0"> 횟수 숨기기 (내가 직접 세기)</label></div>
+<button class="pri" id="c-start">새로 시작</button>
+</div>
+<div class="cards" id="c-cards"></div>
+<div class="msg" id="c-msg"></div>
+<div class="row" id="c-btns">
+<button class="pri" id="c-swap" style="flex:1 1 180px">바꾼다 (교환)</button>
+<button id="c-keep" style="flex:1 1 180px">그대로 둔다</button>
+</div>
+<div class="box" style="margin-top:18px">
+<div class="cnt">
+<div><span>비교 횟수</span><b class="big" id="c-cmp">?</b></div>
+<div><span>교환/이동 횟수</span><b class="big" id="c-swp">?</b></div>
+<div><span>판단 실수</span><b class="big" id="c-err">0</b></div>
+</div>
+<div id="c-end" hidden style="margin-top:16px">
+<p><b>정렬 완료!</b> 활동지에 손으로 센 값을 적어 보고, 아래에서 확인하세요.</p>
+<div class="row">
+<div style="flex:1 1 140px"><label for="c-mycmp">내가 센 비교 횟수</label><input id="c-mycmp" type="number" inputmode="numeric"></div>
+<div style="flex:1 1 140px"><label for="c-myswp">내가 센 교환/이동 횟수</label><input id="c-myswp" type="number" inputmode="numeric"></div>
+<button class="pri" id="c-check">확인하기</button>
+</div>
+<p class="msg" id="c-res"></p>
+</div>
+</div>
+<details class="box" style="margin-top:16px"><summary><b>측정 기준 (짝과 통일하기)</b></summary>
+<ul>
+<li><b>비교 1회</b> · 두 카드의 크기를 견주어 본 한 번.</li>
+<li><b>버블 정렬</b> · 이웃한 두 카드를 비교하고 앞이 더 크면 교환. 한 회전이 끝나면 맨 뒤 카드가 확정됩니다. (조기 종료 없음)</li>
+<li><b>삽입 정렬</b> · 새 카드를 바로 앞 카드와 비교하고, 앞이 더 크면 한 칸 앞으로 이동(교환 1회로 셈). 앞이 작거나 같으면 멈춥니다.</li>
+<li><b>퀵 정렬</b> · 마지막 카드를 피벗으로 삼아 각 카드를 피벗과 비교, 피벗보다 작으면 왼쪽 영역으로 교환. 자리가 같으면 교환으로 세지 않습니다.</li>
+</ul></details>
+</section>
+
+<!-- ===== 2차시 ===== -->
+<style>
+.ds{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}.ds i{font-style:normal;background:var(--soft);color:var(--ui);border-radius:6px;padding:2px 8px;font-weight:800}
+#m-table input{min-height:40px;padding:4px 8px;text-align:end;max-width:90px}
+#m-table td.ok{color:var(--ok)}#m-table td.no{color:var(--qk)}
+</style>
+<section class="tab" id="measure">
+<h2>조건별 비교·교환 횟수 측정표</h2>
+<div class="q">핵심 발문 · 데이터의 초기 정렬 상태는 비교·교환 횟수에 어떤 영향을 줄까?</div>
+<div class="grid2">
+<div class="box"><b>정렬됨</b><div class="ds" id="ds-sorted"></div></div>
+<div class="box"><b>역순</b><div class="ds" id="ds-reverse"></div></div>
+<div class="box"><b>무작위</b><div class="ds" id="ds-random"></div></div>
+</div>
+<p class="note">카드나 활동지로 직접 정렬하며 센 값을 입력합니다. 측정 기준은 1차시 탭 아래쪽에 있습니다.</p>
+<div class="box scroll" style="margin-top:12px"><table id="m-table"></table></div>
+<div class="row" style="margin-top:14px"><button class="pri" id="m-check">프로그램 값과 대조하기</button><span class="note" id="m-sum"></span></div>
+<div class="grid2" style="margin-top:20px">
+<div><label for="f-hyp">예측 가설 · 데이터가 100개, 1,000개로 커지면 어떻게 될까?</label><textarea id="f-hyp" data-save="hyp" placeholder="예) 역순 데이터에서 버블 정렬의 교환 횟수는 데이터 크기의 제곱에 가깝게 늘어날 것이다."></textarea></div>
+<div><label for="f-find">짝과 합의한 발견 · 정렬 상태에 따라 무엇이 달라졌나?</label><textarea id="f-find" data-save="find"></textarea></div>
+</div>
+</section>
+
+<!-- ===== 시뮬레이터 ===== -->
+<style>
+.bars{height:clamp(220px,42vh,420px);display:flex;align-items:flex-end;gap:2px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh);border-radius:16px;padding:12px;margin:16px 0}
+.bars div{flex:1;border-radius:3px 3px 0 0;background:var(--ui);transition:height .12s}
+.bars .c{background:var(--ins)}.bars .s{background:var(--qk)}.bars .p{outline:2px solid var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#s-log td,#s-log th{white-space:nowrap}
+</style>
+<section class="tab" id="sim">
+<h2>정렬 시뮬레이터</h2>
+<p class="note">손으로 센 값과 비교하거나, 카드보다 큰 데이터의 동작을 관찰할 때 씁니다.</p>
+<div class="row" style="margin-top:12px">
+<div style="flex:1 1 140px"><label for="s-algo">알고리즘</label><select id="s-algo"><option value="bubble">버블 정렬</option><option value="insertion">삽입 정렬</option><option value="quick">퀵 정렬</option></select></div>
+<div style="flex:1 1 140px"><label for="s-data">데이터</label><select id="s-data"><option value="random">무작위</option><option value="reverse">역순</option><option value="sorted">정렬됨</option><option value="nearly">거의 정렬됨</option></select></div>
+<div style="flex:1 1 110px"><label for="s-n">크기 n = <b id="s-nv">16</b></label><input type="range" id="s-n" min="5" max="60" value="16" style="padding:0"></div>
+<div style="flex:1 1 110px"><label for="s-sp">속도</label><input type="range" id="s-sp" min="1" max="10" value="5" style="padding:0"></div>
+</div>
+<div class="bars" id="s-bars"></div>
+<div class="row" style="justify-content:space-between">
+<div class="cnt">
+<div><span>비교</span><b class="big" id="s-cmp">0</b></div>
+<div><span>교환/이동</span><b class="big" id="s-swp">0</b></div>
+</div>
+<div class="row"><button id="s-reset">초기화</button><button id="s-step">한 단계</button><button class="pri" id="s-play">재생</button><button id="s-rec">결과 기록</button></div>
+</div>
+<div class="legend" style="margin-top:10px"><span><i style="background:var(--ins)"></i>비교 중</span><span><i style="background:var(--qk)"></i>교환</span><span><i style="background:var(--ui);outline:2px solid var(--ink)"></i>퀵 정렬 피벗</span></div>
+<div class="box scroll" style="margin-top:18px"><b>실행 기록</b><table id="s-log"><thead><tr><th>알고리즘</th><th>데이터</th><th>n</th><th>비교</th><th>교환/이동</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ===== 3차시 ===== -->
+<style>
+#x-chart{width:100%;height:320px;display:block}
+#x-table td,#x-table th{white-space:nowrap}
+.cmpbar{display:grid;grid-template-columns:5em 1fr 5em;gap:8px;align-items:center;margin:6px 0}
+.cmpbar>div{height:22px;border-radius:5px}
+.check li{margin:6px 0}
+</style>
+<section class="tab" id="scale">
+<h2>데이터를 100개, 1,000개로 키우면</h2>
+<div class="q">핵심 발문 · 손으로 센 값과 AI 코드 값이 다르다면, 어느 쪽이 왜 틀렸을까?</div>
+<div class="box">
+<div class="row">
+<div style="flex:1 1 160px"><label for="x-cond">데이터 상태</label><select id="x-cond"><option value="random">무작위</option><option value="reverse">역순</option><option value="sorted">정렬됨</option><option value="nearly">거의 정렬됨</option></select></div>
+<div style="flex:1 1 160px"><label for="x-met">측정 항목</label><select id="x-met"><option value="c">비교 횟수</option><option value="s">교환/이동 횟수</option></select></div>
+</div>
+<svg id="x-chart" role="img" aria-label="데이터 크기에 따른 연산 횟수 그래프"></svg>
+<p class="note">가로축 데이터 크기, 세로축 횟수(둘 다 로그 눈금). 점선은 참고용 n² 와 n log₂n 입니다.</p>
+</div>
+<div class="box scroll" style="margin-top:16px"><table id="x-table"></table></div>
+
+<div class="grid2" style="margin-top:20px">
+<div class="box">
+<h3 style="font-size:22px">바이브코딩 결과 대조</h3>
+<p class="note">AI에게 만들게 한 파이썬 정렬 프로그램의 출력값을 넣어 보세요.</p>
+<div class="row">
+<div style="flex:1 1 120px"><label for="v-algo">알고리즘</label><select id="v-algo"><option value="bubble">버블</option><option value="insertion">삽입</option><option value="quick">퀵</option></select></div>
+<div style="flex:1 1 120px"><label for="v-cond">데이터</label><select id="v-cond"><option value="sorted">정렬됨</option><option value="reverse">역순</option></select></div>
+<div style="flex:1 1 90px"><label for="v-n">n</label><select id="v-n"><option>8</option><option>100</option><option>1000</option></select></div>
+</div>
+<div class="row" style="margin-top:8px">
+<div style="flex:1 1 120px"><label for="v-c">출력된 비교 횟수</label><input id="v-c" type="number"></div>
+<div style="flex:1 1 120px"><label for="v-s">출력된 교환 횟수</label><input id="v-s" type="number"></div>
+<button class="pri" id="v-go">대조</button>
+</div>
+<p class="msg" id="v-res"></p>
+<p class="note">무작위 데이터는 숫자 배열이 서로 달라 값이 달라질 수 있어, 정렬됨·역순으로 대조합니다.</p>
+</div>
+<div class="box">
+<h3 style="font-size:22px">AI 코드 검증 체크리스트</h3>
+<ul class="check" id="v-list"></ul>
+</div>
+</div>
+
+<div class="box" style="margin-top:20px">
+<h3 style="font-size:22px">도전 미션 · 얼마나 섞여야 퀵 정렬이 이길까?</h3>
+<p class="note">정렬된 대출자 목록(n=100)에서 일부 자리를 무작위로 바꿔 섞습니다. 30세트 평균 연산 횟수(비교+교환)를 보며 퀵 정렬이 삽입 정렬을 앞서기 시작하는 경계를 찾아보세요.</p>
+<label for="b-n">섞은 정도 = 데이터의 <b id="b-nv">5</b>% 자리 바꾸기</label><input type="range" id="b-n" min="0" max="50" value="5" style="padding:0">
+<div id="b-bars" style="margin-top:12px"></div>
+<div class="row" style="margin-top:10px"><div style="flex:1 1 200px"><label for="f-bound">내가 찾은 경계 크기와 근거</label><input id="f-bound" data-save="bound"></div></div>
+</div>
+</section>
+
+<!-- ===== 4차시 ===== -->
+<style>
+.rub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 18px}
+.rub button{min-height:100px;text-align:start;padding:10px;font-weight:400;font-size:14px;line-height:1.4;height:100%}
+.rub button b{display:block;font-size:15px;margin-bottom:4px}
+.rub button.on{background:var(--ui);border-color:var(--ui);color:#fff}
+@media(max-width:700px){.rub{grid-template-columns:minmax(0,1fr)}.rub button{min-height:0}}
+.stance{display:flex;gap:8px;flex-wrap:wrap}.stance button.on{background:var(--ui);color:#fff;border-color:var(--ui)}
+pre{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:16px;font:15px/1.6 "Noto Sans KR",sans-serif}
+#r-score{color:var(--ins)}
+</style>
+<section class="tab" id="report">
+<h2>도서관 관리자에게 보내는 추천 보고서</h2>
+<div class="q">논쟁 질문 · 거의 정렬된 작은 데이터에도 퀵 정렬이 항상 합리적일까?</div>
+<div class="box">
+<div class="stance" id="r-stance">
+<button data-v="그렇다">그렇다</button><button data-v="아니다">아니다</button><button data-v="조건에 따라 다르다">조건에 따라 다르다</button>
+</div>
+<label for="f-debate" style="margin-top:12px">측정 수치를 근거로 내 입장 쓰기</label>
+<textarea id="f-debate" data-save="debate" placeholder="측정표와 그래프의 수치를 근거로 써 보세요."></textarea>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+<div><label for="f-case1">상황 ① 이미 거의 정렬된 대출자 목록에 새 대출자가 조금씩 추가될 때 추천 알고리즘</label><select id="f-case1" data-save="case1"><option value="">선택</option><option>버블 정렬</option><option>삽입 정렬</option><option>퀵 정렬</option></select></div>
+<div><label for="f-case2">상황 ② 무작위로 섞인 1,000명 미납자 목록을 한 번에 정렬할 때 추천 알고리즘</label><select id="f-case2" data-save="case2"><option value="">선택</option><option>버블 정렬</option><option>삽입 정렬</option><option>퀵 정렬</option></select></div>
+<div><label for="f-ev">근거 수치 (측정표·그래프에서)</label><textarea id="f-ev" data-save="ev"></textarea></div>
+<div><label for="f-exc">예외 상황과 주의점</label><textarea id="f-exc" data-save="exc"></textarea></div>
+<div><label for="f-rule">짝과 통일한 측정 기준</label><textarea id="f-rule" data-save="rule"></textarea></div>
+<div><label for="f-val">효율적인 알고리즘이 시스템 성능·자원 절약에 주는 가치</label><textarea id="f-val" data-save="val"></textarea></div>
+</div>
+
+<h3 style="font-size:24px;margin-top:30px">루브릭 자기평가 <span id="r-score"></span></h3>
+<div id="r-rub"></div>
+<div class="row"><button class="pri" id="r-make">보고서 만들기</button><button id="r-copy">복사</button><button id="r-clear">전체 입력 지우기</button><span class="note" id="r-note"></span></div>
+<pre id="r-out" style="margin-top:14px">보고서 만들기를 누르면 여기에 정리됩니다. 복사해서 구글 문서나 LMS에 붙여 넣으세요.</pre>
+<div id="r-dlg" hidden class="box" style="margin-top:12px;border-color:var(--qk)"><p>입력한 내용과 자기평가를 모두 지울까요?</p><div class="row"><button class="pri" id="r-yes" style="background:var(--qk);border-color:var(--qk)">지우기</button><button id="r-no">취소</button></div></div>
+</section>
+</main>
+
+<script>
+{
+// ---------- 저장 ----------
+const KEY='sortlab-v1';
+let S={f:{},hand:{},rub:{},stance:'',log:[]};
+try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(S,JSON.parse(t))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('[data-save]').forEach(el=>{
+  const k=el.dataset.save;if(S.f[k]!=null)el.value=S.f[k];
+  el.addEventListener('input',()=>{S.f[k]=el.value;save()});
+});
+
+// ---------- 데이터 ----------
+const NAME={bubble:'버블 정렬',insertion:'삽입 정렬',quick:'퀵 정렬'};
+const COND={sorted:'정렬됨',reverse:'역순',random:'무작위',nearly:'거의 정렬됨'};
+const COL={bubble:'var(--bub)',insertion:'var(--ins)',quick:'var(--qk)'};
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const FIX8={sorted:[1,2,3,4,5,6,7,8],reverse:[8,7,6,5,4,3,2,1],random:[5,2,7,1,8,3,6,4],nearly:[1,2,4,3,5,6,8,7]};
+function make(cond,n,seed=7){
+  if(n===8&&FIX8[cond])return FIX8[cond].slice();
+  const a=Array.from({length:n},(_,i)=>i+1),r=rng(seed*1000+n);
+  if(cond==='reverse')return a.reverse();
+  if(cond==='random')return shuffle(a,r);
+  if(cond==='nearly'){const k=Math.max(1,Math.round(n*0.05));for(let t=0;t<k;t++){const i=Math.floor(r()*(n-1));[a[i],a[i+1]]=[a[i+1],a[i]]}}
+  return a;
+}
+
+// ---------- 알고리즘 (ev가 있으면 단계 기록) ----------
+function run(algo,src,ev){
+  const a=src.slice();let c=0,s=0;
+  const cmp=(i,j)=>{c++;ev&&ev.push({t:'c',i,j})};
+  const sw=(i,j)=>{s++;[a[i],a[j]]=[a[j],a[i]];ev&&ev.push({t:'s',i,j})};
+  const n=a.length;
+  if(algo==='bubble'){
+    for(let i=0;i<n-1;i++){for(let j=0;j<n-1-i;j++){cmp(j,j+1);if(a[j]>a[j+1])sw(j,j+1)}ev&&ev.push({t:'d',i:n-1-i})}
+    ev&&ev.push({t:'d',i:0});
+  }else if(algo==='insertion'){
+    for(let i=1;i<n;i++){ev&&ev.push({t:'k',i});let j=i;while(j>0){cmp(j-1,j);if(a[j-1]>a[j]){sw(j-1,j);j--}else break}}
+  }else{
+    const st=[[0,n-1]];
+    while(st.length){const[lo,hi]=st.pop();if(lo>=hi)continue;
+      ev&&ev.push({t:'p',i:hi});const pv=a[hi];let i=lo;
+      for(let j=lo;j<hi;j++){cmp(j,hi);if(a[j]<pv){if(i!==j)sw(i,j);i++}}
+      if(i!==hi)sw(i,hi);
+      st.push([i+1,hi],[lo,i-1]);}
+  }
+  return{c,s,a};
+}
+
+// ---------- 탭 ----------
+const TABS=['learn','cards','measure','sim','scale','report'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'learn';
+  TABS.forEach(x=>$(x).classList.toggle('on',x===t));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+t));
+  if(t==='scale')drawChart();}
+addEventListener('hashchange',route);
+
+// ---------- 1차시 카드 ----------
+let C={};
+function cStart(){
+  const algo=$('c-algo').value,data=make($('c-data').value,8),ev=[];run(algo,data,ev);
+  C={algo,a:data.slice(),ev,k:0,c:0,s:0,e:0,done:new Set()};
+  $('c-end').hidden=true;$('c-res').textContent='';$('c-mycmp').value='';$('c-myswp').value='';
+  cAdvance();
+}
+function cAdvance(){
+  while(C.k<C.ev.length&&C.ev[C.k].t!=='c'){if(C.ev[C.k].t==='d')C.done.add(C.ev[C.k].i);C.k++}
+  cDraw();
+  if(C.k>=C.ev.length){for(let i=0;i<8;i++)C.done.add(i);cDraw();
+    $('c-msg').textContent='모든 카드가 정렬되었습니다.';$('c-btns').hidden=true;$('c-end').hidden=false;cCount(true);return}
+  $('c-btns').hidden=false;
+  const e=C.ev[C.k];
+  $('c-msg').textContent=`${e.i+1}번째 카드(${C.a[e.i]})와 ${e.j+1}번째 카드(${C.a[e.j]})를 비교하세요. 바꿀까요?`;
+}
+function cDraw(){
+  const e=C.ev[C.k],hl=e&&e.t==='c'?[e.i,e.j]:[];
+  $('c-cards').innerHTML=C.a.map((v,i)=>`<div class="card${hl.includes(i)?' hl':''}${C.done.has(i)?' done':''}">${v}</div>`).join('');
+  cCount();
+}
+function cCount(show){const h=$('c-hide').checked&&!show;
+  $('c-cmp').textContent=h?'?':C.c;$('c-swp').textContent=h?'?':C.s;$('c-err').textContent=C.e;}
+function cAnswer(doSwap){
+  const e=C.ev[C.k];if(!e)return;const need=C.ev[C.k+1]&&C.ev[C.k+1].t==='s'&&C.ev[C.k+1].i===e.i;
+  if(doSwap!==need){C.e++;
+    const els=$('c-cards').children;[e.i,e.j].forEach(i=>{els[i].classList.remove('bad');void els[i].offsetWidth;els[i].classList.add('bad')});
+    $('c-msg').textContent=`다시 생각해 보세요. 앞 카드 ${C.a[e.i]} 이(가) 뒤 카드 ${C.a[e.j]} 보다 큰가요?`;cCount();return}
+  C.c++;C.k++;
+  if(need){const x=C.ev[C.k];[C.a[x.i],C.a[x.j]]=[C.a[x.j],C.a[x.i]];C.s++;C.k++}
+  cAdvance();
+}
+$('c-start').onclick=cStart;$('c-swap').onclick=()=>cAnswer(true);$('c-keep').onclick=()=>cAnswer(false);
+$('c-hide').onchange=()=>cCount(C.k>=C.ev.length);
+$('c-check').onclick=()=>{const mc=+$('c-mycmp').value,ms=+$('c-myswp').value;
+  const ok=mc===C.c&&ms===C.s;
+  $('c-res').textContent=ok?`정확합니다! 비교 ${C.c}회, 교환/이동 ${C.s}회.`:`실제 값은 비교 ${C.c}회, 교환/이동 ${C.s}회입니다. 어느 단계에서 세기가 어긋났는지 짝과 확인해 보세요.`;
+  $('c-res').style.color=ok?'var(--ok)':'var(--ins)'};
+
+// ---------- 2차시 측정표 ----------
+['sorted','reverse','random'].forEach(k=>$('ds-'+k).innerHTML=FIX8[k].map(v=>`<i>${v}</i>`).join(''));
+const MROWS=[];['bubble','insertion','quick'].forEach(a=>['sorted','reverse','random'].forEach(d=>MROWS.push([a,d])));
+function mDraw(check){
+  let hit=0,tot=0;
+  $('m-table').innerHTML='<thead><tr><th>알고리즘 · 데이터</th><th>내 비교</th><th>내 교환</th><th>프로그램 비교</th><th>프로그램 교환</th></tr></thead><tbody>'+
+  MROWS.map(([a,d])=>{const k=a+'_'+d,h=S.hand[k]||{},r=run(a,FIX8[d]);
+    let pc='',ps='',cc='',cs='';
+    if(check){pc=r.c;ps=r.s;
+      if(h.c!==undefined&&h.c!==''){tot++;cc=+h.c===r.c?'ok':'no';if(cc==='ok')hit++}
+      if(h.s!==undefined&&h.s!==''){tot++;cs=+h.s===r.s?'ok':'no';if(cs==='ok')hit++}}
+    return `<tr><td><b style="color:${COL[a]}">${NAME[a]}</b> · ${COND[d]}</td>
+    <td><input type="number" aria-label="${NAME[a]} ${COND[d]} 내 비교" data-k="${k}" data-m="c" value="${esc(h.c)}"></td>
+    <td><input type="number" aria-label="${NAME[a]} ${COND[d]} 내 교환" data-k="${k}" data-m="s" value="${esc(h.s)}"></td>
+    <td class="${cc}">${pc}</td><td class="${cs}">${ps}</td></tr>`}).join('')+'</tbody>';
+  $('m-sum').textContent=check?(tot?`입력한 ${tot}칸 중 ${hit}칸 일치. 다른 칸은 측정 기준을 다시 확인하세요.`:'먼저 내가 센 값을 입력하세요.'):'';
+}
+$('m-table').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;(S.hand[t.dataset.k]??={})[t.dataset.m]=t.value;save()});
+$('m-check').onclick=()=>mDraw(true);
+
+// ---------- 시뮬레이터 ----------
+let M={},timer=null;
+function sReset(){stop();const n=+$('s-n').value;$('s-nv').textContent=n;
+  const a=make($('s-data').value,n,3),ev=[];run($('s-algo').value,a,ev);
+  M={a:a.slice(),ev,k:0,c:0,s:0,n,pv:-1,hl:[],sw:[]};sDraw();}
+function sDraw(){const mx=M.n;
+  $('s-bars').innerHTML=M.a.map((v,i)=>`<div class="${M.sw.includes(i)?'s':M.hl.includes(i)?'c':''}${i===M.pv?' p':''}" style="height:${v/mx*100}%"></div>`).join('');
+  $('s-cmp').textContent=M.c;$('s-swp').textContent=M.s;}
+function sStep(){
+  while(M.k<M.ev.length){const e=M.ev[M.k++];M.hl=[];M.sw=[];
+    if(e.t==='c'){M.c++;M.hl=[e.i,e.j];break}
+    if(e.t==='s'){M.s++;[M.a[e.i],M.a[e.j]]=[M.a[e.j],M.a[e.i]];M.sw=[e.i,e.j];break}
+    if(e.t==='p'){M.pv=e.i}}
+  if(M.k>=M.ev.length){M.hl=[];M.sw=[];M.pv=-1;stop()}
+  sDraw();}
+function stop(){clearInterval(timer);timer=null;$('s-play').textContent='재생'}
+function play(){if(timer)return stop();if(M.k>=M.ev.length)sReset();$('s-play').textContent='일시정지';
+  timer=setInterval(sStep,Math.round(420/(+$('s-sp').value)**1.3))}
+['s-algo','s-data','s-n'].forEach(id=>$(id).addEventListener('input',sReset));
+$('s-sp').addEventListener('input',()=>{if(timer){stop();play()}});
+$('s-reset').onclick=sReset;$('s-step').onclick=()=>{stop();sStep()};$('s-play').onclick=play;
+function logDraw(){$('s-log').tBodies[0].innerHTML=S.log.map(r=>`<tr><td>${esc(NAME[r[0]])}</td><td>${esc(COND[r[1]])}</td><td>${+r[2]}</td><td>${+r[3]}</td><td>${+r[4]}</td></tr>`).join('')||'<tr><td colspan="5" class="note">끝까지 실행한 뒤 결과 기록을 누르세요.</td></tr>'}
+$('s-rec').onclick=()=>{const r=run($('s-algo').value,make($('s-data').value,M.n,3));
+  S.log.unshift([$('s-algo').value,$('s-data').value,M.n,r.c,r.s]);S.log=S.log.slice(0,30);save();logDraw()};
+
+// ---------- 3차시 크기 확장 ----------
+const NS=[8,100,1000],AL=['bubble','insertion','quick'],CD=['sorted','reverse','random','nearly'];
+const R={};CD.forEach(d=>NS.forEach(n=>AL.forEach(a=>R[a+d+n]=run(a,make(d,n)))));
+const fmt=x=>x.toLocaleString('ko-KR');
+$('x-table').innerHTML='<thead><tr><th>데이터 · n</th>'+AL.map(a=>`<th>${NAME[a]} 비교</th><th>교환</th>`).join('')+'</tr></thead><tbody>'+
+ CD.map(d=>NS.map(n=>`<tr><td>${COND[d]} · ${n}</td>${AL.map(a=>`<td>${fmt(R[a+d+n].c)}</td><td>${fmt(R[a+d+n].s)}</td>`).join('')}</tr>`).join('')).join('')+'</tbody>';
+const svg=$('x-chart');
+function drawChart(){
+  const W=svg.clientWidth||600,H=320,L=58,B=34,T=14,Rr=96;if(!W)return;
+  const d=$('x-cond').value,m=$('x-met').value;
+  const lx=v=>L+(Math.log10(v)-Math.log10(8))/(3-Math.log10(8))*(W-L-Rr);
+  const ly=v=>H-B-(Math.log10(Math.max(v,1)))/6*(H-B-T);
+  let g='';
+  [[1,'1'],[10,'10'],[100,'100'],[1e3,'1천'],[1e4,'1만'],[1e5,'10만'],[1e6,'100만']].forEach(([v,t])=>{g+=`<line x1="${L}" x2="${W-Rr}" y1="${ly(v)}" y2="${ly(v)}" stroke="#e3e4ef"/><text x="${L-8}" y="${ly(v)+4}" text-anchor="end" fill="#696d84" font-size="12">${t}</text>`});
+  NS.forEach(n=>g+=`<text x="${lx(n)}" y="${H-12}" text-anchor="middle" fill="#696d84" font-size="12">n=${n}</text>`);
+  const ref=[['n²',n=>n*n],['n log₂n',n=>n*Math.log2(n)]];
+  const ends=[];
+  ref.forEach(([lb,f])=>{const p=NS.map(n=>`${lx(n)},${ly(f(n))}`).join(' ');g+=`<polyline points="${p}" fill="none" stroke="#9a9db3" stroke-dasharray="4 5"/>`;ends.push([lb,ly(f(1000)),'#696d84'])});
+  const col={bubble:'#00b8c4',insertion:'#f2a900',quick:'#ff4f7b'};
+  AL.forEach(a=>{const pts=NS.map(n=>[lx(n),ly(R[a+d+n][m])]);
+    g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col[a]}" stroke-width="3"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${col[a]}"/>`).join('');
+    ends.push([NAME[a].replace(' 정렬',''),pts[2][1],col[a]])});
+  ends.sort((x,y)=>x[1]-y[1]);let last=-99;
+  ends.forEach(([t,y,c])=>{y=Math.max(y,last+16);last=y;g+=`<text x="${W-Rr+8}" y="${y+4}" fill="${c}" font-size="13" font-weight="700">${t}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const ro=new ResizeObserver(drawChart);ro.observe(svg);
+$('x-cond').oninput=drawChart;$('x-met').oninput=drawChart;
+
+const CHECK=['비교 횟수를 더하는 줄이 실제 비교(if 조건) 바로 앞에 있는가?','교환 횟수를 바꾸는 코드 안에서만 세는가? (if 밖에서 세면 비교 횟수와 같아짐)','삽입 정렬에서 한 칸 이동을 교환 1회로 세는가?','퀵 정렬 피벗을 마지막 원소로 정했는가? (피벗 위치가 다르면 값도 달라짐)','버블 정렬에 조기 종료(swapped)가 들어가 있지 않은가?','n=8 수기 측정값과 먼저 대조한 뒤 100, 1,000으로 키웠는가?'];
+$('v-list').innerHTML=CHECK.map((t,i)=>`<li><label style="color:var(--ink);font-size:15px"><input type="checkbox" data-ck="${i}" ${S.f['ck'+i]?'checked':''} style="width:auto;min-height:0;margin-right:8px">${t}</label></li>`).join('');
+$('v-list').addEventListener('change',e=>{S.f['ck'+e.target.dataset.ck]=e.target.checked;save()});
+$('v-go').onclick=()=>{const a=$('v-algo').value,d=$('v-cond').value,n=+$('v-n').value,r=R[a+d+n];
+  const c=$('v-c').value,s=$('v-s').value,okc=+c===r.c,oks=+s===r.s,el=$('v-res');
+  if(c===''&&s===''){el.textContent='출력값을 입력하세요.';return}
+  el.style.color=okc&&oks?'var(--ok)':'var(--ins)';
+  el.textContent=okc&&oks?'수기 측정 기준과 일치합니다.':`기준 값은 비교 ${fmt(r.c)}회, 교환 ${fmt(r.s)}회입니다. ${!okc?'비교 횟수를 세는 위치':'교환을 세는 위치'}를 체크리스트로 점검하고 프롬프트를 고쳐 보세요.`};
+
+function bDraw(){const p=+$('b-n').value,n=100;$('b-nv').textContent=p;
+  const tot={insertion:0,quick:0};
+  for(let t=0;t<30;t++){const a=Array.from({length:n},(_,i)=>i+1),r=rng(t*97+p+1);
+    for(let q=0;q<Math.round(p/100*n);q++){const i=Math.floor(r()*n),j=Math.floor(r()*n);[a[i],a[j]]=[a[j],a[i]]}['insertion','quick'].forEach(k=>{const r=run(k,a);tot[k]+=r.c+r.s})}
+  const mx=Math.max(tot.insertion,tot.quick);
+  $('b-bars').innerHTML=['insertion','quick'].map(k=>`<div class="cmpbar"><span>${NAME[k].replace(' 정렬','')}</span><div style="width:${tot[k]/mx*100}%;background:${COL[k]}"></div><b>${(tot[k]/30).toFixed(1)}</b></div>`).join('');}
+$('b-n').addEventListener('input',bDraw);
+
+// ---------- 4차시 보고서 ----------
+const RUB=[
+ ['지식·이해',36,'데이터 크기·정렬 상태별 원리와 시간 복잡도 O(n²), O(n log n) 비교',['원리를 규명하고 복잡도가 실제 성능에 미치는 인과관계를 분석한다.','원리를 바르게 파악하고 복잡도에 따른 효율 차이를 비교·분석한다.','기본 원리는 설명하나 조건 변화에 따른 성능 차이 분석이 불명확하다.','명칭·기호를 일부 식별하나 조건별 원리와 효율 차이를 연결하지 못한다.']],
+ ['과정·기능',44,'비교·교환 횟수 측정과 알고리즘 선택',['동일 데이터의 횟수를 검증하고 특수 상황까지 수치로 최적 알고리즘을 선택한다.','동일 데이터의 횟수를 정확히 측정해 수치에 근거하여 알고리즘을 선택한다.','측정에 일부 오차가 있고 일반 조건에서만 선택해 예외 상황 근거가 부족하다.','측정 기준에 오류가 있어 수치를 재확인하고 선택 근거를 다시 세워야 한다.']],
+ ['가치·태도',20,'효율성 가치 인식과 짝 협력',['성능·자원 절약의 가치를 탐구에 적용하고 짝과 오류 점검·개선을 주도한다.','효율성의 가치를 이해하고 역할을 나눠 동료 결과를 존중하며 협력한다.','성능 영향은 이해하나 자원 절약과의 연결 및 동료 결과를 반영한 조율이 약하다.','효율성 이해가 단편적이고 개별 활동에 머물러 결과 공유·검토가 필요하다.']]];
+const LV=['4 탁월','3 충실','2 부분','1 기초'];
+function rDraw(){
+  $('r-rub').innerHTML=RUB.map((r,i)=>`<p style="margin:14px 0 0"><b>${r[0]}</b> · ${r[1]}점 <span class="note">${r[2]}</span></p><div class="rub">${r[3].map((t,j)=>`<button data-r="${i}" data-l="${j}" class="${S.rub[i]===j?'on':''}"><b>${LV[j]}</b>${t}</button>`).join('')}</div>`).join('');
+  const done=RUB.every((_,i)=>S.rub[i]!=null);
+  $('r-score').textContent=done?`· 예상 ${Math.round(RUB.reduce((s,r,i)=>s+r[1]*(4-S.rub[i])/4,0))}점 / 100`:'';
+  document.querySelectorAll('#r-stance button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.stance));
+}
+$('r-rub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.rub[b.dataset.r]=+b.dataset.l;save();rDraw()});
+$('r-stance').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.stance=b.dataset.v;save();rDraw()});
+function report(){const f=S.f,v=k=>(f[k]||'').trim()||'(미작성)';
+  const hand=MROWS.filter(([a,d])=>S.hand[a+'_'+d]&&(S.hand[a+'_'+d].c||S.hand[a+'_'+d].s)).map(([a,d])=>{const h=S.hand[a+'_'+d];return `  - ${NAME[a]} · ${COND[d]}: 비교 ${h.c||'-'}회, 교환 ${h.s||'-'}회`}).join('\n')||'  (측정표 미입력)';
+  return `알고리즘 성능 비교·분석 보고서
+받는 사람: 학교 도서관 관리자
+작성: ${v('name')} / 짝: ${v('pair')} (데이터 소프트웨어 컨설턴트)
+
+1. 측정 기준
+${v('rule')}
+
+2. 수기 측정 결과 (n=8)
+${hand}
+
+3. 예측 가설과 발견
+- 가설: ${v('hyp')}
+- 발견: ${v('find')}
+- 경계 실험: ${v('bound')}
+
+4. 추천
+- 거의 정렬된 대출자 목록에 새 항목 추가: ${v('case1')}
+- 무작위 1,000명 미납자 목록 일괄 정렬: ${v('case2')}
+- 근거 수치: ${v('ev')}
+- 예외 상황과 주의점: ${v('exc')}
+
+5. 논쟁 질문 – 거의 정렬된 작은 데이터에도 퀵 정렬이 항상 합리적인가?
+- 입장: ${S.stance||'(미선택)'}
+- 근거: ${v('debate')}
+
+6. 효율성의 가치
+${v('val')}
+
+7. 자기평가
+${RUB.map((r,i)=>`- ${r[0]}: ${S.rub[i]!=null?LV[S.rub[i]]:'(미선택)'}`).join('\n')}`;}
+$('r-make').onclick=()=>{$('r-out').textContent=report()};
+$('r-copy').onclick=async()=>{const t=report();$('r-out').textContent=t;
+  try{await navigator.clipboard.writeText(t);$('r-note').textContent='복사했습니다.'}catch(e){$('r-note').textContent='복사가 막혀 있어요. 아래 글을 직접 선택해 복사하세요.'}};
+$('r-clear').onclick=()=>{$('r-dlg').hidden=false};$('r-no').onclick=()=>{$('r-dlg').hidden=true};
+$('r-yes').onclick=()=>{S={f:{},hand:{},rub:{},stance:'',log:[]};save();
+  document.querySelectorAll('[data-save]').forEach(el=>el.value='');$('r-dlg').hidden=true;mDraw();rDraw();logDraw();$('r-out').textContent='';
+  document.querySelectorAll('#v-list input').forEach(i=>i.checked=false)};
+
+// ---------- 개념 익히기 ----------
+const CODE={bubble:`def bubble_sort(a):
+    a = a[:]
+    cmp = swap = 0
+    n = len(a)
+    for i in range(n - 1):          # 회전
+        for j in range(n - 1 - i):  # 확정된 뒤쪽은 제외
+            cmp += 1
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                swap += 1
+    return a, cmp, swap
+
+print(bubble_sort([5, 2, 4, 1, 3]))`,
+insertion:`def insertion_sort(a):
+    a = a[:]
+    cmp = move = 0
+    for i in range(1, len(a)):      # 끼워 넣을 값
+        j = i
+        while j > 0:
+            cmp += 1
+            if a[j - 1] > a[j]:     # 앞이 더 크면 한 칸 앞으로
+                a[j - 1], a[j] = a[j], a[j - 1]
+                move += 1
+                j -= 1
+            else:                   # 아니면 멈춤
+                break
+    return a, cmp, move
+
+print(insertion_sort([5, 2, 4, 1, 3]))`};
+let L={st:[],k:0};
+function lBuild(){
+  const algo=$('l-algo').value;
+  let v=$('l-data').value.split(/[,\s]+/).filter(Boolean).map(Number).filter(x=>Number.isFinite(x)).slice(0,8);
+  if(v.length<2){v=[5,2,4,1,3];$('l-data').value='5, 2, 4, 1, 3'}
+  const ev=[];run(algo,v,ev);
+  const a=v.slice(),n=a.length,st=[];let c=0,s=0,pass=1,done=new Set(),zone=0;
+  const snap=(hl,sw,text)=>st.push({a:a.slice(),hl,sw,text,c,s,done:[...done],zone});
+  snap([],[],algo==='bubble'?'버블 정렬을 시작합니다. 맨 앞 두 값부터 비교합니다.':'삽입 정렬을 시작합니다. 첫 번째 값은 혼자이므로 이미 정렬된 부분으로 봅니다.');
+  if(algo==='insertion')zone=1;
+  for(let k=0;k<ev.length;k++){const e=ev[k];
+    if(e.t==='c'){c++;const x=a[e.i],y=a[e.j],nx=ev[k+1],swp=nx&&nx.t==='s'&&nx.i===e.i;
+      if(swp){[a[e.i],a[e.j]]=[a[e.j],a[e.i]];s++;k++;
+        snap([],[e.i,e.j],algo==='bubble'?`${pass}회전 · ${x} 와 ${y} 비교 → 앞(${x})이 더 크므로 교환합니다.`:`${x} 와 ${y} 비교 → 앞(${x})이 더 크므로 ${y} 을(를) 한 칸 앞으로 이동합니다.${e.i===0?' 맨 앞에 도착해 자리 확정!':''}`)}
+      else snap([e.i,e.j],[],algo==='bubble'?`${pass}회전 · ${x} 와 ${y} 비교 → 순서가 맞으므로 그대로 둡니다.`:`${x} 와 ${y} 비교 → 앞(${x})이 더 작거나 같으므로 멈춥니다. 자리 확정!`)}
+    else if(e.t==='d'){done.add(e.i);
+      if(e.i===0){for(let i=0;i<n;i++)done.add(i);snap([],[],`정렬 완료! 비교 ${c}회, 교환 ${s}회가 걸렸습니다.`)}
+      else{snap([],[],`${pass}회전 끝 · ${pass>1?'남은 값 중 ':''}가장 큰 값 ${a[e.i]} 이(가) ${e.i+1}번째 자리에 확정되었습니다.`);pass++}}
+    else if(e.t==='k'){zone=e.i;snap([],[e.i],`${e.i+1}번째 값 ${a[e.i]} 을(를) 앞쪽 정렬된 부분 [${a.slice(0,e.i).join(', ')}] 에 끼워 넣습니다.`)}}
+  if(algo==='insertion'){zone=n;snap([],[],`정렬 완료! 비교 ${c}회, 이동 ${s}회가 걸렸습니다.`)}
+  L={st,k:0,algo};
+  $('l-zone').textContent=algo==='bubble'?'확정된 칸':'정렬된 앞부분';
+  $('l-steps').innerHTML=st.map(x=>`<li>${esc(x.text)}</li>`).join('');
+  $('l-code').textContent=CODE[algo];
+  $('l-cnote').textContent=algo==='bubble'?'cmp 는 if 앞에서, swap 은 교환 코드 안에서만 셉니다.':'한 칸 이동(교환)을 move 1회로 셉니다. 멈출 때도 비교는 1회 셉니다.';
+  lShow();
+}
+function lShow(){const x=L.st[L.k];if(!x)return;
+  const n=x.a.length;$('l-cards').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  $('l-cards').innerHTML=x.a.map((v,i)=>{const z=L.algo==='bubble'?x.done.includes(i):i<x.zone;
+    return `<div class="card${x.hl.includes(i)?' hl':''}${x.sw.includes(i)?' sw':''}${z?' zone':''}">${v}</div>`}).join('');
+  $('l-msg').textContent=x.text;$('l-no').textContent=`${L.k}/${L.st.length-1}`;$('l-c').textContent=x.c;$('l-s').textContent=x.s;
+  [...$('l-steps').children].forEach((li,i)=>li.classList.toggle('on',i===L.k));
+  const on=$('l-steps').children[L.k];if(on){const box=$('l-steps');box.scrollTop=on.offsetTop-box.offsetTop-box.clientHeight/2}
+}
+const lGo=k=>{L.k=Math.max(0,Math.min(L.st.length-1,k));lShow()};
+$('l-next').onclick=()=>lGo(L.k+1);$('l-prev').onclick=()=>lGo(L.k-1);$('l-first').onclick=()=>lGo(0);$('l-last').onclick=()=>lGo(L.st.length-1);
+$('l-apply').onclick=lBuild;$('l-algo').addEventListener('input',lBuild);
+$('l-data').addEventListener('keydown',e=>{if(e.key==='Enter')lBuild()});
+$('l-steps').addEventListener('click',e=>{const li=e.target.closest('li');if(li)lGo([...li.parentNode.children].indexOf(li))});
+$('learn').addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight')lGo(L.k+1);if(e.key==='ArrowLeft')lGo(L.k-1)});
+$('l-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('l-code').textContent);$('l-copy').textContent='복사됨'}catch(e){$('l-copy').textContent='직접 선택해 복사'}};
+$('l-cmp').innerHTML='<thead><tr><th>데이터 (8장)</th><th>버블 비교</th><th>버블 교환</th><th>삽입 비교</th><th>삽입 이동</th></tr></thead><tbody>'+
+ ['sorted','nearly','random','reverse'].map(d=>{const b=run('bubble',FIX8[d]),i=run('insertion',FIX8[d]);return `<tr><td>${COND[d]} <span class="note">${FIX8[d].join(' ')}</span></td><td>${b.c}</td><td>${b.s}</td><td>${i.c}</td><td>${i.s}</td></tr>`}).join('')+'</tbody>';
+
+// ---------- 시작 ----------
+lBuild();cStart();mDraw();sReset();logDraw();bDraw();rDraw();route();
+}
+</script>
+</body>
+</html>
